@@ -24,6 +24,11 @@ jobs:
           ruby --version
           pod --version || true
 
+      - name: Restore script permissions
+        run: |
+          set -euo pipefail
+          chmod +x Scripts/*.sh
+
       - name: Install CocoaPods dependencies
         run: |
           set -euo pipefail
