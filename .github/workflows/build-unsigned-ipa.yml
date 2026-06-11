@@ -1,0 +1,71 @@
+name: Build unsigned Tinode CK IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: macos-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show build environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          ruby --version
+          pod --version || true
+
+      - name: Install CocoaPods dependencies
+        run: |
+          set -euo pipefail
+          if ! command -v pod >/dev/null 2>&1; then
+            sudo gem install cocoapods
+          fi
+          pod install --repo-update
+
+      - name: Build unsigned app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -workspace Tinodios.xcworkspace \
+            -scheme Tinodios \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            clean build
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 2 -type d -name '*.app' | head -n 1)"
+          if [ -z "$APP_PATH" ]; then
+            echo "No .app found under build/Build/Products/Release-iphoneos"
+            find build/Build/Products -maxdepth 4 -print
+            exit 1
+          fi
+          rm -rf Payload TinodeCK.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/TinodeCK.app
+          /usr/bin/zip -qry TinodeCK.ipa Payload
+          ls -lh TinodeCK.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TinodeCK-unsigned-ipa
+          path: TinodeCK.ipa
+          if-no-files-found: error

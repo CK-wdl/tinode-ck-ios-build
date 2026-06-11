@@ -1,0 +1,18 @@
+//
+// Production .xcconfig
+//
+
+// Include Pods config.
+#include "Pods/Target Support Files/Pods-Tinodios/Pods-Tinodios.release.xcconfig"
+
+// Server URL
+HOST_NAME = mianfeidevpn2002.ccwu.cc
+// Use TLS (https, wss)
+USE_TLS = YES
+
+// App Settings
+APP_NAME = Tinode CK
+
+// Versioning. The values are automatically updated by a build script.
+GIT_TAG = 1.24.3
+GIT_COMMIT_COUNT = 1828
