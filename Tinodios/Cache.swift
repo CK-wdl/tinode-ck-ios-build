@@ -34,9 +34,11 @@ class Cache {
             Cache.shared.timer.suspend()
             tinode.remoteAllListeners()
             tinode.logout()
+#if !FREE_SIDELOAD
             Messaging.messaging().deleteToken { error in
                 Cache.log.debug("Failed to delete FCM token: %@", error.debugDescription)
             }
+#endif
             Cache.shared.tinodeInstance = nil
         }
     }

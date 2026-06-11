@@ -170,6 +170,9 @@ class UiUtils {
     }
 
     private static func setUpPushNotifications() {
+#if FREE_SIDELOAD
+        return
+#else
         let application = UIApplication.shared
         let appDelegate = application.delegate as! AppDelegate
         guard !appDelegate.pushNotificationsConfigured else {
@@ -196,6 +199,7 @@ class UiUtils {
 
         application.registerForRemoteNotifications()
         appDelegate.pushNotificationsConfigured = true
+#endif
     }
 
     public static func attachToMeTopic(meListener: DefaultMeTopic.Listener?) -> PromisedReply<ServerMessage>? {

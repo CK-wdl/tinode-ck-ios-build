@@ -12,6 +12,7 @@ USE_TLS = YES
 
 // App Settings
 APP_NAME = Tinode CK
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) FREE_SIDELOAD
 
 // Versioning. The values are automatically updated by a build script.
 GIT_TAG = 1.24.3

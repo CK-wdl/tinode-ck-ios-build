@@ -6,7 +6,9 @@
 //
 
 import Firebase
+#if !FREE_SIDELOAD
 import PushKit
+#endif
 import Network
 import UIKit
 import TinodeSDK
@@ -24,7 +26,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // Video call event listener.
     var callListener = CallEventListener()
 
+#if !FREE_SIDELOAD
     var voipRegistry: PKPushRegistry!
+#endif
 
     // Video call event listener (responsible for displaying and dismissing Call UI).
     class CallEventListener: TinodeEventListener {
@@ -99,7 +103,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             }
         }
 
+#if !FREE_SIDELOAD
         registerForVoip()
+#endif
 
         // Try to connect and login in the background.
         DispatchQueue.global(qos: .userInitiated).async {
@@ -224,11 +230,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return false
     }
 
+#if !FREE_SIDELOAD
     func registerForVoip() {
         self.voipRegistry = PKPushRegistry(queue: nil)
         self.voipRegistry.delegate = self
         self.voipRegistry.desiredPushTypes = [.voIP]
     }
+#endif
 }
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
@@ -285,6 +293,7 @@ extension AppDelegate: MessagingDelegate {
     }
 }
 
+#if !FREE_SIDELOAD
 extension AppDelegate: PKPushRegistryDelegate {
     func pushRegistry(_ registry: PKPushRegistry, didUpdate credentials: PKPushCredentials, for type: PKPushType) {
         Cache.log.info("PK token received %@", credentials.debugDescription)
@@ -334,3 +343,4 @@ extension AppDelegate: PKPushRegistryDelegate {
         }
     }
 }
+#endif
